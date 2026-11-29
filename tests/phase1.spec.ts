@@ -14,6 +14,14 @@ test('running desk renders 4 bays, canvases, default captions, senior 18px mode,
   await expect(page.locator('canvas')).toHaveCount(4);
   await expect(page.getByTestId('caption-feed')).toBeVisible();
 
+  // Verify Music toggle control works
+  const musicBtn = page.getByTestId('music-toggle-btn');
+  await expect(musicBtn).toContainText('Music: ON');
+  await musicBtn.click();
+  await expect(musicBtn).toContainText('Music: OFF');
+  await musicBtn.click();
+  await expect(musicBtn).toContainText('Music: ON');
+
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
@@ -41,9 +49,22 @@ test('running desk renders 4 bays, canvases, default captions, senior 18px mode,
   expect(pageErrors).toEqual([]);
 });
 
-test('interactive IVR bypass, protocol binder tabs, tube purge, and debrief pass WCAG audit', async ({ page }) => {
+test('bedside sensor inspector modal, IVR bypass, protocol binder tabs, tube purge, and debrief pass WCAG audit', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('start-muted-btn').click();
+
+  // Open Bedside Sensor Inspector modal & verify accessible dialog + SVG diagram
+  await page.getByTestId('inspect-bay-0').click();
+  const modal = page.getByTestId('bedside-inspector-modal');
+  await expect(modal).toBeVisible();
+  await expect(modal.getByRole('img', { name: /Bedside sensor diagram/i })).toBeVisible();
+
+  const modalAxe = await new AxeBuilder({ page }).analyze();
+  const modalSevere = modalAxe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+  expect(modalSevere).toEqual([]);
+
+  await page.getByTestId('close-inspector-btn').click();
+  await expect(modal).toBeHidden();
 
   await page.getByTestId('toggle-binder-btn').click();
   await expect(page.getByTestId('protocol-binder')).toBeVisible();
@@ -55,6 +76,7 @@ test('interactive IVR bypass, protocol binder tabs, tube purge, and debrief pass
     await page.getByTestId(`dtmf-${id}`).click();
   }
   await expect(page.getByTestId('ivr-lcd')).toContainText(/Override accepted/i);
+  await expect(page.getByTestId('desk-stamp-toast')).toContainText(/ESCALATION LOCKED/i);
 
   await page.getByTestId('purge-tube-btn').click();
   await page.getByTestId('end-shift-btn').click();
@@ -79,7 +101,6 @@ test('Workbox PWA serves complete shift offline (offline: true)', async ({ page,
   });
   expect(swReady).toBe(true);
 
-  // Reload once so the active Service Worker controls the page
   await page.reload();
   const hasController = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
   expect(hasController).toBe(true);

@@ -1,4 +1,4 @@
-import type { BayIndex, BayState, ColorToken } from '../core/types';
+import type { BayIndex, BayState, ColorToken, IncidentCode } from '../core/types';
 import { WaveformCanvas } from './WaveformCanvas';
 
 interface TelemetryWallProps {
@@ -7,9 +7,8 @@ interface TelemetryWallProps {
   elapsedSec: number;
   calmMode: boolean;
   onSelectBay: (bayIndex: BayIndex) => void;
-  onVerifyWaveform: (bayIndex: BayIndex) => void;
+  onInspectBay: (bayIndex: BayIndex) => void;
   onMuteBay: (bayIndex: BayIndex) => void;
-  onDispatchNurse: (bayIndex: BayIndex) => void;
 }
 
 const BORDER_CLASS: Record<ColorToken, string> = {
@@ -19,11 +18,33 @@ const BORDER_CLASS: Record<ColorToken, string> = {
   crimson: 'border-rose-400',
 };
 
+const LED_BAR_CLASS: Record<ColorToken, string> = {
+  emerald: 'bg-emerald-400/70',
+  cyan: 'bg-cyan-300',
+  amber: 'bg-amber-300',
+  crimson: 'bg-rose-400',
+};
+
 const BADGE_CLASS: Record<ColorToken, string> = {
   emerald: 'bg-emerald-950 text-emerald-100 border-emerald-400',
   cyan: 'bg-cyan-950 text-cyan-100 border-cyan-300',
   amber: 'bg-amber-950 text-amber-100 border-amber-300',
   crimson: 'bg-rose-950 text-rose-100 border-rose-300',
+};
+
+const SHORT_CODE_LABEL: Record<IncidentCode, string> = {
+  LEAD_OFF: 'V2 LEAD OFF',
+  SPO2_SLIP: 'PROBE SLIP',
+  PUMP_OCCL: 'IV LINE KINK',
+  STEMI_EMS: 'ANT. STEMI (4911)',
+  VTACH_CCU: 'VTACH CRIT (4100)',
+  COMPLETE_HB: 'HEART BLOCK (4100)',
+  LVAD_LOWFLOW: 'VAD SUCTION (4822)',
+  BLOOD_HOLD: 'STAT BLOOD (4400)',
+  WALKIN_CP: 'CHEST PAIN WALK-IN',
+  TUBE_JAM: 'TUBE JAM',
+  FAMILY_CALL: 'FAMILY BUZZ',
+  QUEUE_QUERY: 'CLINIC BUZZ',
 };
 
 export function TelemetryWall({
@@ -32,16 +53,15 @@ export function TelemetryWall({
   elapsedSec,
   calmMode,
   onSelectBay,
-  onVerifyWaveform,
+  onInspectBay,
   onMuteBay,
-  onDispatchNurse,
 }: TelemetryWallProps) {
   return (
-    <section aria-label="4-Bay Cardiac Telemetry Wall" className="space-y-3">
+    <section aria-label="4-Bay Cardiac Monitor Rack" className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h2 className="text-lg font-bold text-white">Cardiac Telemetry Wall (4 Bays)</h2>
+        <h2 className="text-lg font-bold text-white">Telemetry Monitor Rack</h2>
         <span className="text-sm text-slate-200">
-          Inspect waveform before silencing — never mute blindly
+          Tap <strong className="text-cyan-200">Inspect Sensors</strong> before silencing
         </span>
       </div>
 
@@ -50,17 +70,25 @@ export function TelemetryWall({
           const isSelected = bay.bayIndex === selectedBayIndex;
           const isMuted = bay.mutedUntilSec !== null && elapsedSec < bay.mutedUntilSec;
           const shouldPulse = !calmMode && bay.alarmPriority === 'HIGH' && !isMuted;
+          const shortTag = bay.activeIncident
+            ? SHORT_CODE_LABEL[bay.activeIncident.code]
+            : 'SINUS STEADY';
 
           return (
             <article
               key={bay.bayIndex}
               data-testid={`bay-card-${bay.bayIndex}`}
-              className={`rounded-xl border-2 bg-slate-900 p-4 space-y-3 transition-colors ${
+              className={`monitor-bezel rounded-xl border-2 p-3.5 space-y-2.5 transition-colors ${
                 BORDER_CLASS[bay.colorToken]
               } ${isSelected ? 'ring-2 ring-cyan-300' : ''} ${
                 shouldPulse ? 'pulse-gentle' : ''
               }`}
             >
+              {/* Monitor top-edge LED alarm light bar */}
+              <div className="h-1.5 w-full rounded-full bg-slate-950 overflow-hidden">
+                <div className={`h-full w-full ${LED_BAR_CLASS[bay.colorToken]}`} />
+              </div>
+
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <button
@@ -70,7 +98,9 @@ export function TelemetryWall({
                   >
                     {bay.label}
                   </button>
-                  <p className="text-sm text-slate-200 px-1">{bay.subtitle}</p>
+                  <p className="text-xs font-mono uppercase tracking-wider text-slate-200 px-1">
+                    {bay.subtitle}
+                  </p>
                 </div>
 
                 <span
@@ -78,59 +108,45 @@ export function TelemetryWall({
                     BADGE_CLASS[bay.colorToken]
                   }`}
                 >
-                  {bay.alarmPriority === 'NONE' ? 'STABLE' : bay.alarmPriority}
+                  {shortTag}
                 </span>
               </div>
 
-              <WaveformCanvas
-                rhythm={bay.rhythm}
-                heartRate={bay.heartRate}
-                colorToken={bay.colorToken}
-                calmMode={calmMode}
-                label={bay.label}
-              />
+              <div className="crt-scanlines rounded-lg">
+                <WaveformCanvas
+                  rhythm={bay.rhythm}
+                  heartRate={bay.heartRate}
+                  colorToken={bay.colorToken}
+                  calmMode={calmMode}
+                  label={bay.label}
+                />
+              </div>
 
               <div className="grid grid-cols-3 gap-2 text-center font-mono bg-slate-950 rounded-lg p-2 border border-slate-800">
                 <div>
                   <span className="block text-xs text-slate-300">HR</span>
-                  <span className="text-base font-bold text-white">
+                  <span className="text-lg font-bold text-white">
                     {bay.rhythm === 'LEAD_OFF' ? '---' : `${bay.heartRate}`}
                   </span>
                 </div>
                 <div>
                   <span className="block text-xs text-slate-300">SBP</span>
-                  <span className="text-base font-bold text-white">{bay.systolicBp}</span>
+                  <span className="text-lg font-bold text-white">{bay.systolicBp}</span>
                 </div>
                 <div>
                   <span className="block text-xs text-slate-300">SpO2</span>
-                  <span className="text-base font-bold text-cyan-200">{bay.spo2}%</span>
+                  <span className="text-lg font-bold text-cyan-200">{bay.spo2}%</span>
                 </div>
               </div>
 
-              {bay.activeIncident ? (
-                <p className="text-sm rounded-lg bg-slate-950 border border-slate-700 p-2.5 text-slate-100">
-                  {bay.activeIncident.description}
-                </p>
-              ) : (
-                <p className="text-sm text-emerald-200 px-1">
-                  Sinus rhythm steady • Salvage index: {bay.myocardialSalvagePct.toFixed(0)}%
-                </p>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => onVerifyWaveform(bay.bayIndex)}
+                  data-testid={`inspect-bay-${bay.bayIndex}`}
+                  onClick={() => onInspectBay(bay.bayIndex)}
                   className="min-h-[48px] min-w-[48px] px-3 py-2 rounded-lg bg-cyan-900 hover:bg-cyan-800 border border-cyan-300 text-white text-sm font-semibold"
                 >
-                  Verify / Clear Artefact
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDispatchNurse(bay.bayIndex)}
-                  className="min-h-[48px] min-w-[48px] px-3 py-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 border border-emerald-300 text-white text-sm font-semibold"
-                >
-                  Bedside Nurse
+                  Inspect Sensors
                 </button>
                 <button
                   type="button"

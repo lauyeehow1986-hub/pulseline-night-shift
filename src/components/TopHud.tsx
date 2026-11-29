@@ -39,21 +39,21 @@ export function TopHud({
   const remainingSec = Math.max(0, durationSec - elapsedSec);
 
   return (
-    <header className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <header className="monitor-bezel rounded-xl border border-slate-700 px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
       <div className="flex items-center flex-wrap gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-white leading-tight">
             {theme.gameTitle}
           </h1>
           <p className="text-sm text-slate-200">
-            {theme.facilityName} • <span className="font-mono">{formatShiftTime(elapsedSec)}</span>{' '}
-            (Left: <span className="font-mono">{formatCountdown(remainingSec)}</span>)
+            <span className="font-mono text-emerald-200">{formatShiftTime(elapsedSec)}</span> •
+            Remaining <span className="font-mono">{formatCountdown(remainingSec)}</span>
           </p>
         </div>
 
-        <div className="px-3 py-1.5 rounded-lg border border-emerald-400/50 bg-emerald-950 text-emerald-100 text-sm font-mono">
-          D2B Target &lt;90m: {metrics.d2bMinutesAchieved.toFixed(1)}m{' '}
-          {metrics.stemiActivated ? '(LOCKED)' : '(ACTIVE)'}
+        <div className="px-3 py-1.5 rounded-lg border border-emerald-400/60 bg-emerald-950 text-emerald-100 text-sm font-mono">
+          D2B &lt;90m: {metrics.d2bMinutesAchieved.toFixed(1)}m{' '}
+          {metrics.stemiActivated ? '(LOCKED)' : '(READY)'}
         </div>
       </div>
 
@@ -69,6 +69,20 @@ export function TopHud({
           }`}
         >
           {prefs.muted ? 'Sound: MUTED' : 'Sound: ON'}
+        </button>
+
+        <button
+          type="button"
+          data-testid="music-toggle-btn"
+          onClick={() => onTogglePref({ musicEnabled: !prefs.musicEnabled })}
+          aria-pressed={prefs.musicEnabled && !prefs.muted}
+          className={`min-h-[48px] min-w-[48px] px-3.5 py-2 rounded-lg border text-sm font-semibold ${
+            prefs.musicEnabled && !prefs.muted
+              ? 'bg-emerald-900 border-emerald-300 text-white'
+              : 'bg-slate-950 border-slate-500 text-slate-100'
+          }`}
+        >
+          Music: {prefs.musicEnabled ? 'ON' : 'OFF'}
         </button>
 
         <button

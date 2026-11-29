@@ -103,9 +103,16 @@ export interface IntercomState {
 
 export interface AccessibilityPrefs {
   muted: boolean;
+  musicEnabled: boolean;
   captionsEnabled: boolean;
   seniorMode: boolean;
   calmMode: boolean;
+}
+
+export interface DeskStamp {
+  seq: number;
+  label: string;
+  tone: 'emerald' | 'amber' | 'crimson';
 }
 
 export interface CaptionEntry {
@@ -150,6 +157,7 @@ export interface ShiftState {
   captions: CaptionEntry[];
   metrics: ShiftMetrics;
   lastAudioCue: { seq: number; priority: Exclude<AlarmPriority, 'NONE'>; label: string } | null;
+  lastStamp: DeskStamp | null;
 }
 
 export type ShiftAction =

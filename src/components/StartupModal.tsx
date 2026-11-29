@@ -16,7 +16,7 @@ export function StartupModal({ theme, initialPrefs, onStart }: StartupModalProps
   return (
     <section
       aria-labelledby="startup-title"
-      className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 flex items-center justify-center"
+      className="min-h-screen desk-surface text-slate-100 p-4 sm:p-6 flex items-center justify-center"
     >
       <div className="max-w-3xl w-full rounded-2xl border border-emerald-400/50 bg-slate-900 shadow-2xl p-5 sm:p-8 space-y-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -33,9 +33,10 @@ export function StartupModal({ theme, initialPrefs, onStart }: StartupModalProps
             {theme.gameTitle}
           </h1>
           <p className="text-base text-slate-200 leading-relaxed">
-            Step onto the cardiac telemetry desk during an overnight surge. Inspect live ECG &amp;
-            SpO2 waveforms to filter false alarms, navigate the corded switchboard IVR, purge
-            jammed lab tubes, and reassure waiting families.
+            Take the overnight cardiac telemetry desk. Inspect patient chest leads &amp; finger
+            sensors on the 4-bay monitor rack, dial the corded {theme.switchboardName} phone through
+            hold Muzak, purge jammed pneumatic canisters, and stay calm under the adaptive
+            thriller soundtrack.
           </p>
         </div>
 
@@ -117,7 +118,13 @@ export function StartupModal({ theme, initialPrefs, onStart }: StartupModalProps
               onClick={() =>
                 onStart({
                   durationSec,
-                  prefs: { muted: true, captionsEnabled: true, seniorMode, calmMode },
+                  prefs: {
+                    muted: true,
+                    musicEnabled: true,
+                    captionsEnabled: true,
+                    seniorMode,
+                    calmMode,
+                  },
                 })
               }
               className="min-h-[56px] min-w-[48px] px-4 py-3 rounded-xl bg-cyan-900 hover:bg-cyan-800 border border-cyan-300 text-white font-bold text-left"
@@ -134,14 +141,20 @@ export function StartupModal({ theme, initialPrefs, onStart }: StartupModalProps
               onClick={() =>
                 onStart({
                   durationSec,
-                  prefs: { muted: false, captionsEnabled: true, seniorMode, calmMode },
+                  prefs: {
+                    muted: false,
+                    musicEnabled: true,
+                    captionsEnabled: true,
+                    seniorMode,
+                    calmMode,
+                  },
                 })
               }
               className="min-h-[56px] min-w-[48px] px-4 py-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 border border-emerald-300 text-white font-bold text-left"
             >
-              <span className="block">Start Shift — Sound ON + Captions</span>
+              <span className="block">Start Shift — Sound &amp; Music ON</span>
               <span className="block text-sm font-normal text-emerald-100">
-                IEC 60601-1-8 alarms (&le;-6 dBFS limiter) + DTMF
+                Adaptive thriller score + IEC alarms (&le;-6 dBFS)
               </span>
             </button>
           </div>

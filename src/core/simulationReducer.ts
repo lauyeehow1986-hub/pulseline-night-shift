@@ -8,6 +8,7 @@ import type {
   BayIndex,
   BayState,
   CaptionEntry,
+  DeskStamp,
   IncidentCode,
   RhythmType,
   ShiftAction,
@@ -35,6 +36,14 @@ function appendCaption(
     text,
   };
   return [entry, ...captions].slice(0, 8);
+}
+
+function nextStamp(
+  prev: DeskStamp | null,
+  label: string,
+  tone: DeskStamp['tone'],
+): DeskStamp {
+  return { seq: (prev?.seq ?? 0) + 1, label, tone };
 }
 
 function makeBaselineBay(bayIndex: BayIndex, theme: BrandTheme): BayState {
@@ -116,7 +125,6 @@ function refreshBayHemodynamics(bay: BayState, elapsedSec: number): BayState {
     delay,
   );
 
-  // Preserve technical/medium alert floor for friction events like BLOOD_HOLD or PUMP_OCCL
   let alarmPriority = hemo.alarmPriority;
   let colorToken = hemo.colorToken;
   if (bay.activeIncident.code === 'PUMP_OCCL') {
@@ -145,7 +153,7 @@ function resolveBayIncident(
   state: ShiftState,
   bayIndex: BayIndex,
   captionText: string,
-  opts: { isFalseAlarm?: boolean; isCritical?: boolean } = {},
+  opts: { isFalseAlarm?: boolean; isCritical?: boolean; stampLabel?: string } = {},
 ): ShiftState {
   const nextBays = [...state.bays] as [BayState, BayState, BayState, BayState];
   const current = nextBays[bayIndex];
@@ -155,17 +163,23 @@ function resolveBayIncident(
   let d2bMinutes = state.metrics.d2bMinutesAchieved;
   let stemiActivated = state.metrics.stemiActivated;
   if (hadStemi && !stemiActivated) {
-    const waitSec = state.metrics.stemiAlertStartedAtSec !== null
-      ? Math.max(5, state.elapsedSec - state.metrics.stemiAlertStartedAtSec)
-      : 20;
+    const waitSec =
+      state.metrics.stemiAlertStartedAtSec !== null
+        ? Math.max(5, state.elapsedSec - state.metrics.stemiAlertStartedAtSec)
+        : 20;
     d2bMinutes = Math.round((42 + waitSec * 0.45) * 10) / 10;
     stemiActivated = true;
   }
+
+  const label =
+    opts.stampLabel ??
+    (hadStemi ? 'CATH ACTIVATED' : opts.isFalseAlarm ? 'ARTEFACT CLEARED' : 'CRISIS STABILIZED');
 
   return {
     ...state,
     bays: nextBays,
     captions: appendCaption(state.captions, state.elapsedSec, 'NONE', captionText),
+    lastStamp: nextStamp(state.lastStamp, label, 'emerald'),
     metrics: {
       ...state.metrics,
       alarmsHandled: state.metrics.alarmsHandled + 1,
@@ -217,6 +231,7 @@ export function createInitialState(theme: BrandTheme): ShiftState {
     binderTab: 'extensions',
     prefs: {
       muted: true,
+      musicEnabled: true,
       captionsEnabled: true,
       seniorMode: false,
       calmMode: false,
@@ -241,6 +256,7 @@ export function createInitialState(theme: BrandTheme): ShiftState {
       stemiAlertStartedAtSec: null,
     },
     lastAudioCue: null,
+    lastStamp: null,
   };
 }
 
@@ -250,7 +266,11 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
       const seed = action.seed ?? state.seed;
       const durationSec = action.durationSec ?? state.durationSec;
       const base = createInitialState(state.theme);
-      const nextPrefs = { ...base.prefs, ...action.prefs, captionsEnabled: action.prefs?.captionsEnabled ?? true };
+      const nextPrefs = {
+        ...base.prefs,
+        ...action.prefs,
+        captionsEnabled: action.prefs?.captionsEnabled ?? true,
+      };
       const timeline = generateShiftTimeline(seed, durationSec, state.theme);
       return {
         ...base,
@@ -331,7 +351,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
       let nextCue = nextState.lastAudioCue;
       let idx = nextState.nextTimelineIdx;
 
-      // 1. Trigger due timeline events
       while (idx < nextState.timeline.length && nextState.timeline[idx].triggerSec <= nextElapsed) {
         const evt = nextState.timeline[idx];
         idx += 1;
@@ -363,7 +382,8 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
                 ringingCall: {
                   eventId: evt.eventId,
                   code: evt.code,
-                  callerLabel: evt.code === 'FAMILY_CALL' ? 'Ward Family Intercom' : 'Clinic Reception Line',
+                  callerLabel:
+                    evt.code === 'FAMILY_CALL' ? 'Ward Family Intercom' : 'Clinic Reception Line',
                   message: evt.description,
                   startedAtSec: nextElapsed,
                   slaSeconds: evt.slaSeconds,
@@ -416,7 +436,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         }
       }
 
-      // 2. Refresh active bay hemodynamics, mute timers, and SLA expirations
       for (let i = 0; i < 4; i += 1) {
         const bay = nextBays[i];
         const mutedUntilSec =
@@ -443,7 +462,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         }
       }
 
-      // 3. Check intercom SLA expiry
       if (nextState.intercom.ringingCall) {
         const call = nextState.intercom.ringingCall;
         if (nextElapsed - call.startedAtSec >= call.slaSeconds) {
@@ -486,7 +504,13 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         return {
           ...state,
           selectedBayIndex: action.bayIndex,
-          captions: appendCaption(state.captions, state.elapsedSec, 'NONE', `${bay.label}: Baseline NSR confirmed.`),
+          captions: appendCaption(
+            state.captions,
+            state.elapsedSec,
+            'NONE',
+            `${bay.label}: Baseline NSR confirmed.`,
+          ),
+          lastStamp: nextStamp(state.lastStamp, 'SINUS CONFIRMED', 'emerald'),
         };
       }
 
@@ -496,11 +520,13 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           { ...state, selectedBayIndex: action.bayIndex },
           action.bayIndex,
           `${bay.label}: Waveform verified — ${code === 'LEAD_OFF' ? 'ECG lead reattached' : 'SpO2 probe reseated'} (false alarm cleared).`,
-          { isFalseAlarm: true },
+          {
+            isFalseAlarm: true,
+            stampLabel: code === 'LEAD_OFF' ? 'LEAD V2 RESEATED' : 'SPO2 PROBE FIXED',
+          },
         );
       }
 
-      // True physiological emergency or infusion occlusion: mark waveform verified, do not clear!
       const nextBays = [...state.bays] as [BayState, BayState, BayState, BayState];
       nextBays[action.bayIndex] = {
         ...bay,
@@ -516,6 +542,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           bay.alarmPriority,
           `${bay.label}: TRUE ${code} confirmed on waveform! Escalate via Switchboard or Bedside Nurse.`,
         ),
+        lastStamp: nextStamp(state.lastStamp, 'TRUE CRISIS VERIFIED', 'amber'),
       };
     }
 
@@ -543,6 +570,9 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
             ? `${bay.label}: WARNING — Silenced unverified critical alarm (${bay.activeIncident?.code})! Always inspect waveform first.`
             : `${bay.label}: Audible alarm silenced for 20s.`,
         ),
+        lastStamp: isBlindCriticalMute
+          ? nextStamp(state.lastStamp, 'CHECK WAVEFORM FIRST!', 'crimson')
+          : state.lastStamp,
         metrics: {
           ...state.metrics,
           blindMutePenalties: state.metrics.blindMutePenalties + (isBlindCriticalMute ? 1 : 0),
@@ -555,7 +585,12 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
       if (!bay.activeIncident) {
         return {
           ...state,
-          captions: appendCaption(state.captions, state.elapsedSec, 'NONE', `${bay.label}: Bedside check complete — patient stable.`),
+          captions: appendCaption(
+            state.captions,
+            state.elapsedSec,
+            'NONE',
+            `${bay.label}: Bedside check complete — patient stable.`,
+          ),
         };
       }
       const code = bay.activeIncident.code;
@@ -564,7 +599,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           state,
           action.bayIndex,
           `${bay.label}: Bedside nurse unbent IV tubing — infusion occlusion cleared.`,
-          { isFalseAlarm: true },
+          { isFalseAlarm: true, stampLabel: 'IV LINE CLEARED' },
         );
       }
       if (code === 'WALKIN_CP') {
@@ -572,7 +607,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           state,
           action.bayIndex,
           `${bay.label}: Bedside team completed STAT 12-Lead ECG (<10 min) & initiated chest-pain workup.`,
-          { isCritical: true },
+          { isCritical: true, stampLabel: 'STAT 12-LEAD SENT' },
         );
       }
       if (code === 'LEAD_OFF' || code === 'SPO2_SLIP') {
@@ -580,7 +615,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           state,
           action.bayIndex,
           `${bay.label}: Bedside nurse reseated sensor after waveform check.`,
-          { isFalseAlarm: true },
+          { isFalseAlarm: true, stampLabel: 'SENSOR RESEATED' },
         );
       }
       return {
@@ -591,6 +626,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           bay.alarmPriority,
           `${bay.label}: Bedside nurse holding line — still requires Switchboard escalation (${code})!`,
         ),
+        lastStamp: nextStamp(state.lastStamp, 'DIAL SWITCHBOARD!', 'amber'),
       };
     }
 
@@ -620,6 +656,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           activeExtension: null,
           currentNodeId: null,
           codeInputBuffer: '',
+          penaltyRemainingSec: 0,
           promptText: `${state.theme.switchboardName} READY — Lift handset or dial 4-digit extension.`,
         },
       };
@@ -646,12 +683,10 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         return state;
       }
 
-      // Auto-lift handset when dialing on-hook for smooth keyboard/touch UX
       const ivrBase = state.ivr.handsetOffHook
         ? state.ivr
         : { ...state.ivr, handsetOffHook: true, lastOutcomeMessage: null };
 
-      // Phase A: dialing 4-digit extension
       if (!ivrBase.activeExtension) {
         const nextDial = `${ivrBase.dialBuffer}${action.digit}`.slice(0, 4);
         if (nextDial.length < 4) {
@@ -690,7 +725,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         };
       }
 
-      // Phase B: inside an active IVR node
       const tree = getIvrTree(ivrBase.activeExtension, state.theme);
       const nodeId = ivrBase.currentNodeId ?? 'ROOT';
       const node = tree?.nodes[nodeId];
@@ -698,7 +732,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         return state;
       }
 
-      // Multi-digit code entry (e.g. 24# or #995* or *77#)
       if (node.expectedCode) {
         const nextCode = `${ivrBase.codeInputBuffer}${action.digit}`;
         if (nextCode === node.expectedCode) {
@@ -715,6 +748,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
               promptText: `${state.theme.switchboardName} READY — ${node.successMessage ?? 'Escalation complete.'}`,
               lastOutcomeMessage: node.successMessage ?? 'Escalation complete.',
             },
+            lastStamp: nextStamp(state.lastStamp, 'ESCALATION LOCKED', 'emerald'),
           };
 
           let resolvedAny = false;
@@ -765,7 +799,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         };
       }
 
-      // Single-digit menu transition
       const nextNodeId = node.options?.[action.digit];
       if (!nextNodeId || !tree.nodes[nextNodeId]) {
         return {
@@ -778,7 +811,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
       }
 
       const nextNode = tree.nodes[nextNodeId];
-      // Immediate success leaf node (e.g. VAD_DONE, BLOOD_DONE)
       if (nextNode.expectedCode === '') {
         const targetCodes = nextNode.successCode ?? [];
         let nextState: ShiftState = {
@@ -793,6 +825,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
             promptText: `${state.theme.switchboardName} READY — ${nextNode.successMessage ?? 'Completed.'}`,
             lastOutcomeMessage: nextNode.successMessage ?? 'Completed.',
           },
+          lastStamp: nextStamp(state.lastStamp, 'ESCALATION LOCKED', 'emerald'),
         };
         for (let i = 0; i < 4; i += 1) {
           const bay = nextState.bays[i];
@@ -808,7 +841,6 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
         return nextState;
       }
 
-      // If entering BYPASS_CHECK with '#' or '*', keep the first symbol in codeInputBuffer when expectedCode starts with it
       const prefill =
         nextNodeId === 'BYPASS_CHECK' && nextNode.expectedCode?.startsWith(action.digit)
           ? action.digit
@@ -821,9 +853,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           currentNodeId: nextNodeId,
           codeInputBuffer: prefill,
           penaltyRemainingSec: nextNode.timePenaltySec ?? 0,
-          promptText: prefill
-            ? `${nextNode.prompt} [Entered: ${prefill}]`
-            : nextNode.prompt,
+          promptText: prefill ? `${nextNode.prompt} [Entered: ${prefill}]` : nextNode.prompt,
         },
       };
     }
@@ -832,7 +862,13 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
       if (!state.tube.jammed) {
         return {
           ...state,
-          captions: appendCaption(state.captions, state.elapsedSec, 'NONE', 'Pneumatic Tube Station 402 line clear.'),
+          captions: appendCaption(
+            state.captions,
+            state.elapsedSec,
+            'NONE',
+            'Pneumatic Tube Station 402 line clear.',
+          ),
+          lastStamp: nextStamp(state.lastStamp, 'LINE PRESSURE OK', 'emerald'),
         };
       }
       return {
@@ -849,6 +885,7 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           'NONE',
           'Pneumatic Tube purged — STAT Troponin I canister delivered to lab.',
         ),
+        lastStamp: nextStamp(state.lastStamp, 'CANISTER DELIVERED', 'emerald'),
         metrics: {
           ...state.metrics,
           alarmsHandled: state.metrics.alarmsHandled + 1,
@@ -878,6 +915,11 @@ export function simulationReducer(state: ShiftState, action: ShiftAction): Shift
           action.empathetic
             ? `Intercom de-escalated empathetically (${call.callerLabel}).`
             : `Intercom dismissed abruptly (${call.callerLabel}).`,
+        ),
+        lastStamp: nextStamp(
+          state.lastStamp,
+          action.empathetic ? 'FAMILY REASSURED' : 'INTERCOM CLOSED',
+          action.empathetic ? 'emerald' : 'amber',
         ),
         metrics: {
           ...state.metrics,

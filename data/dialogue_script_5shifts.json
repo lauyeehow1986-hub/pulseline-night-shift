@@ -1,0 +1,539 @@
+{
+  "schema_version": "2.0.0",
+  "game_title": "PULSELINE: NIGHT SHIFT",
+  "brand_flavor": "commercial",
+  "facility": "Harbourview Cardiac Command — Pier 4 Medical Annex",
+  "content_notice": "Fictional medical-desk simulation script for entertainment and empathy. Not a medical device and does not diagnose, treat, cure, or prevent any medical condition.",
+  "voice_profiles": {
+    "MEI_LING": {
+      "display_name": "Nurse Mei-Ling (Floor Lead)",
+      "role": "Senior Telemetry Charge Nurse",
+      "caption_color": "#34d399",
+      "speech_synthesis": {
+        "lang": "en-SG",
+        "rate": 1.06,
+        "pitch": 1.05
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 320,
+        "bandpass_high_hz": 3200,
+        "distortion_drive": 0.12,
+        "squelch_tail": true
+      },
+      "direction": "Warm, dryly funny, brisk under pressure; never panics, fiercely protective of patients."
+    },
+    "DR_RAVI": {
+      "display_name": "Dr. Ravi Nair (Cardiology Reg)",
+      "role": "On-Call Interventional Registrar",
+      "caption_color": "#38bdf8",
+      "speech_synthesis": {
+        "lang": "en-GB",
+        "rate": 1.18,
+        "pitch": 0.92
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 350,
+        "bandpass_high_hz": 3000,
+        "distortion_drive": 0.18,
+        "squelch_tail": true
+      },
+      "direction": "Rapid-fire, sharp, perpetually scrubbing in; hates false alarms, deeply respectful of fast clean triage."
+    },
+    "VANCE": {
+      "display_name": "Director Vance (Night Ops)",
+      "role": "Operations & KPI Duty Supervisor",
+      "caption_color": "#fbbf24",
+      "speech_synthesis": {
+        "lang": "en-US",
+        "rate": 0.96,
+        "pitch": 0.84
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 280,
+        "bandpass_high_hz": 3400,
+        "distortion_drive": 0.08,
+        "squelch_tail": false
+      },
+      "direction": "Polished corporate calm masking intense metric obsession; speaks in KPIs and audit scores."
+    },
+    "HALCYON_PBX": {
+      "display_name": "HALCYON-PBX v3.4 (Switchboard)",
+      "role": "Automated Hospital Phone Tree",
+      "caption_color": "#a78bfa",
+      "speech_synthesis": {
+        "lang": "en-US",
+        "rate": 1.02,
+        "pitch": 1.18
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 400,
+        "bandpass_high_hz": 2600,
+        "distortion_drive": 0.25,
+        "hold_muzak_bed": true
+      },
+      "direction": "Cheerfully robotic and infuriatingly unhurried while crimson alarms scream in the background."
+    },
+    "EMS_99": {
+      "display_name": "Harbour EMS-99 Paramedic",
+      "role": "Pre-Hospital Ambulance Lead",
+      "caption_color": "#f87171",
+      "speech_synthesis": {
+        "lang": "en-AU",
+        "rate": 1.2,
+        "pitch": 0.98
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 450,
+        "bandpass_high_hz": 2400,
+        "distortion_drive": 0.35,
+        "siren_ambience": true
+      },
+      "direction": "Clipped radio cadence over distant siren and road static."
+    },
+    "BLOOD_BANK": {
+      "display_name": "Tariq (Blood Bank Tech)",
+      "role": "Transfusion Lab Technologist",
+      "caption_color": "#fb7185",
+      "speech_synthesis": {
+        "lang": "en-SG",
+        "rate": 1.1,
+        "pitch": 0.95
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 340,
+        "bandpass_high_hz": 3100,
+        "distortion_drive": 0.15,
+        "squelch_tail": false
+      },
+      "direction": "Methodical, exact about station codes, impatient with pneumatic tube jams."
+    },
+    "FAMILY_CALLER": {
+      "display_name": "Ward Gate Intercom (Patient's Daughter)",
+      "role": "Anxious Family Member",
+      "caption_color": "#fcd34d",
+      "speech_synthesis": {
+        "lang": "en-SG",
+        "rate": 1.12,
+        "pitch": 1.12
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 380,
+        "bandpass_high_hz": 2800,
+        "distortion_drive": 0.2,
+        "corridor_reverb": true
+      },
+      "direction": "Frightened rather than malicious; voice trembles, softens immediately when spoken to with empathy."
+    },
+    "CLINIC_CALLER": {
+      "display_name": "Clinic Wing C Reception / Outpatient",
+      "role": "Waiting Room Spillover",
+      "caption_color": "#fdba74",
+      "speech_synthesis": {
+        "lang": "en-SG",
+        "rate": 1.14,
+        "pitch": 1.02
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 340,
+        "bandpass_high_hz": 3000,
+        "distortion_drive": 0.16,
+        "squelch_tail": false
+      },
+      "direction": "Exasperated after a long wait; reflects real patient frustration when emergencies stall clinic queues."
+    },
+    "VAD_PATIENT": {
+      "display_name": "Mr. Lim (CTICU-Bravo)",
+      "role": "Conscious PulseFlow-3 LVAD Patient",
+      "caption_color": "#67e8f9",
+      "speech_synthesis": {
+        "lang": "en-SG",
+        "rate": 0.92,
+        "pitch": 0.88
+      },
+      "dsp_filter": {
+        "bandpass_low_hz": 300,
+        "bandpass_high_hz": 3200,
+        "distortion_drive": 0.1,
+        "pump_hum_bed": true
+      },
+      "direction": "Eerily calm and awake despite screaming arrhythmia alarms—illustrating the real mechanical-heart paradox."
+    }
+  },
+  "halcyon_pbx_traps": {
+    "ROOT_GREETING": {
+      "speaker": "HALCYON_PBX",
+      "text": "Welcome to Harbourview Cardiac Command automated switchboard. For outpatient booking press 1. For invoice enquiries press 2. For clinical paging press 3. To hear our privacy charter press 4.",
+      "sfx": "muzak_loop_start"
+    },
+    "TRAP_APPOINTMENT": {
+      "speaker": "HALCYON_PBX",
+      "text": "Outpatient booking hours are 08:00 to 17:00. Your estimated hold time is thirty-four minutes. Your call is very important to us. Press 9 to return.",
+      "penalty_sec": 9
+    },
+    "TRAP_BILLING": {
+      "speaker": "HALCYON_PBX",
+      "text": "Electronic receipts are available via our online patient portal twenty-four hours a day. Have a heart-healthy night! Press 9 to return.",
+      "penalty_sec": 7
+    },
+    "TRAP_SCAM_NOTICE": {
+      "speaker": "HALCYON_PBX",
+      "text": "Public reminder: Harbourview staff will never request cryptocurrency or wire transfers over the telephone. To repeat this message in three more dialects, stay on the line. Press 9 to return.",
+      "penalty_sec": 8
+    },
+    "CLINICAL_SUBMENU": {
+      "speaker": "HALCYON_PBX",
+      "text": "Clinical Paging Desk. Press 1 for Night Pharmacy. Press 2 for Blood Bank Transfusion. Press 3 for Emergency Cath-Bay Activation."
+    },
+    "BYPASS_ACCEPTED_REVA": {
+      "speaker": "HALCYON_PBX",
+      "text": "Revision-Alpha priority override accepted. Patching straight through—stand by."
+    },
+    "BYPASS_ACCEPTED_REVB": {
+      "speaker": "HALCYON_PBX",
+      "text": "Revision-Bravo priority override accepted. Clearing hold queue—connecting now."
+    },
+    "INVALID_DTMF": {
+      "speaker": "HALCYON_PBX",
+      "text": "I did not catch that key press. Returning to the main menu to protect your caller experience.",
+      "penalty_sec": 6
+    }
+  },
+  "shifts": [
+    {
+      "shift_number": 1,
+      "code": "SHIFT_01_ORIENTATION",
+      "clock_start": "02:17 AM",
+      "title": "Orientation & The Beeping Wall",
+      "is_demo_included": true,
+      "lines": [
+        {
+          "id": "S1_01",
+          "trigger": "shift_start",
+          "speaker": "MEI_LING",
+          "text": "Welcome to the 02:17 chair, rookie. Four bays live on your glass—CCU-Alpha, CTICU-Bravo, Cath-Bay 3, and Tele-Wing 4. I'm stepping down to Bay 2 for ten minutes. Don't panic when everything beeps at once.",
+          "sg_flavour_override": "Welcome to the 02:17 hot seat, rookie. Four bays live on your glass. I pop over to Bay 2 ten minutes only—don't anyhow press silence when the wall starts singing, okay?"
+        },
+        {
+          "id": "S1_02",
+          "trigger": "first_technical_alarm",
+          "speaker": "MEI_LING",
+          "text": "See that cyan flash on Tele-Wing 4? Flat ECG line, SpO2 pleth still cruising at 98%. Classic detached electrode—patient rolled over in their sleep. Never mute blind; verify the wave, then send a ward nurse to re-stick the lead."
+        },
+        {
+          "id": "S1_03",
+          "trigger": "blind_mute_warning",
+          "speaker": "MEI_LING",
+          "text": "Hey! Eyes on the monitor—never blanket-silence an unverified alarm. Sixty percent of hospital beeps are artefacts, sure, but the other forty percent stop a heart if you tune them out."
+        },
+        {
+          "id": "S1_04",
+          "trigger": "ems99_stemi_alert",
+          "speaker": "EMS_99",
+          "text": "Harbour Command, EMS-99 inbound Pier 4, ETA six minutes! Fifty-eight-year-old male, crushing chest pain, diaphoretic. Pre-hospital 12-lead shows tombstone ST elevation in V2 to V4. Requesting immediate Cath-Bay 3 activation!"
+        },
+        {
+          "id": "S1_05",
+          "trigger": "stemi_guidance",
+          "speaker": "MEI_LING",
+          "text": "That's a real Anterior STEMI—Door-to-Balloon clock is burning! Dial 4911 on the corded desk phone. If HALCYON traps you in the billing menu, flip the yellow binder for the bypass code!"
+        },
+        {
+          "id": "S1_06",
+          "trigger": "cath_activated_fast",
+          "speaker": "DR_RAVI",
+          "text": "Ravi here—got your pre-alert and V2-V4 lead zone! Cath-Bay 3 team is scrubbing in right now. Pre-hospital ECG just shaved twenty minutes off his Door-to-Balloon. Clean work, desk."
+        },
+        {
+          "id": "S1_07",
+          "trigger": "cath_activated_slow",
+          "speaker": "DR_RAVI",
+          "text": "Ravi here—we're scrambling into Cath-Bay 3 now, but that switchboard delay cost us precious myocardium. Memorize the binder shortcuts before the next ambulance rolls in!"
+        },
+        {
+          "id": "S1_08",
+          "trigger": "moral_dilemma_family",
+          "speaker": "FAMILY_CALLER",
+          "text": "Excuse me? Hello?! My father is in CCU-Alpha and nobody has come out to update us for half an hour! Why is everyone walking past the door? Is he getting worse?!",
+          "choice_prompt": "Cath-Bay 3 still needs prep. Spend 12 seconds reassuring her (Human Trust +1, KPI Timer -12s) or auto-park line to hold music (KPI intact, Trust -1)?"
+        },
+        {
+          "id": "S1_09A",
+          "trigger": "choice_reassure_family",
+          "speaker": "FAMILY_CALLER",
+          "text": "...Oh. Oh thank you for actually picking up. Knowing his monitor is steady and the team is handling an incoming emergency—I can wait calmly now. Thank you, truly."
+        },
+        {
+          "id": "S1_09B",
+          "trigger": "choice_park_family",
+          "speaker": "VANCE",
+          "text": "Intercom line cleared in under three seconds. Commendable throughput discipline, operator. Family satisfaction surveys can wait until morning."
+        },
+        {
+          "id": "S1_10",
+          "trigger": "shift1_handover_demo_cliffhanger",
+          "speaker": "MEI_LING",
+          "text": "02:27 AM—Cath-Bay 3 patient is on the table and all four bays are steady. Breathe. Now you know what happens behind closed ward doors... wait—hear that thunder?",
+          "followup_pager": "EMS-99 FLASH ALERT: MONSOON SQUALL FLOODING COASTAL CLINICS — 3 INCOMING CARDIAC DIVERSIONS — SHIFT 2 UNLOCK REQUIRED"
+        }
+      ]
+    },
+    {
+      "shift_number": 2,
+      "code": "SHIFT_02_MONSOON",
+      "clock_start": "03:45 AM",
+      "title": "Monsoon Surge & Jammed Lines",
+      "is_demo_included": false,
+      "lines": [
+        {
+          "id": "S2_01",
+          "trigger": "shift_start",
+          "speaker": "MEI_LING",
+          "text": "Monsoon storm just knocked out power at East Bay Clinic. Their walk-in chest pains are spilling into our corridor, and humidity is jamming the pneumatic blood tubes. Strap in."
+        },
+        {
+          "id": "S2_02",
+          "trigger": "tube_jam_troponin",
+          "speaker": "BLOOD_BANK",
+          "text": "Desk, Tariq at Transfusion Lab. Your STAT Troponin canister stalled in Tube Line 402—amber moisture fault! Hit VENT once, hold PURGE two seconds, and resend before that sample hemolyzes!"
+        },
+        {
+          "id": "S2_03",
+          "trigger": "clinic_spillover_call",
+          "speaker": "CLINIC_CALLER",
+          "text": "Reception desk here—a gentleman waiting forty minutes is yelling at the triage nurse! He says he only came for an ECG review and wants to know why nobody is calling his queue number."
+        },
+        {
+          "id": "S2_04",
+          "trigger": "blood_crossmatch_urgent",
+          "speaker": "DR_RAVI",
+          "text": "CTICU-Bravo post-bypass hemoglobin just dropped to 6.8! Dial Blood Bank 4330, release two units cross-matched packed red cells, and shoot them down Station 408 immediately."
+        },
+        {
+          "id": "S2_05",
+          "trigger": "moral_dilemma_porter",
+          "speaker": "VANCE",
+          "text": "Operator, I need our lone overnight porter diverted to Executive Suite 9 immediately—a VIP donor's television remote is unresponsive. Tube Line 408 can wait for the automatic purge.",
+          "choice_prompt": "Override Vance and send the porter to hand-carry CTICU-Bravo's blood pack (Patient Safety +1, Vance Rating -1) or obey Vance (Vance Rating +1, Blood Delay +20s)?"
+        },
+        {
+          "id": "S2_06A",
+          "trigger": "choice_porter_to_blood",
+          "speaker": "MEI_LING",
+          "text": "Porter just sprinted in with the cross-matched pack—CTICU-Bravo pressure is climbing back up. Vance is going to write you up for insubordination, and I will happily frame it on the breakroom wall."
+        },
+        {
+          "id": "S2_06B",
+          "trigger": "choice_porter_to_vip",
+          "speaker": "DR_RAVI",
+          "text": "Where was my blood pack?! We almost went into hypovolemic arrest waiting for a jammed tube! Tell Operations a donor's TV does not beat a bleeding chest!"
+        }
+      ]
+    },
+    {
+      "shift_number": 3,
+      "code": "SHIFT_03_BLACKOUT",
+      "clock_start": "01:10 AM",
+      "title": "PBX Blackout & Paper Backup",
+      "is_demo_included": false,
+      "lines": [
+        {
+          "id": "S3_01",
+          "trigger": "shift_start",
+          "speaker": "VANCE",
+          "text": "Routine overnight IT firmware patch completed three minutes ago. Ignore minor screen flicker—our digital uptime metric remains 99.98 percent."
+        },
+        {
+          "id": "S3_02",
+          "trigger": "directory_corrupted",
+          "speaker": "MEI_LING",
+          "text": "99.98 percent my foot—every digital speed-dial on your console just scrambled to gibberish! Grab the coffee-stained paper binder. Good thing I never trusted paperless rollouts."
+        },
+        {
+          "id": "S3_03",
+          "trigger": "complete_heart_block",
+          "speaker": "DR_RAVI",
+          "text": "CCU-Alpha just dropped into Complete Heart Block—heart rate thirty-four, systolic seventy-eight! Your screen speed-dial won't work; look up Cardiology Paging manually and get pacing pads to Bed 1!"
+        },
+        {
+          "id": "S3_04",
+          "trigger": "spo2_artefact_trap",
+          "speaker": "MEI_LING",
+          "text": "Careful on Tele-Wing 4! SpO2 says 74 percent, but look at the pleth wave—it's flat as a pancake while the ECG is normal sinus. Finger probe slipped off. Don't pull Ravi off Bed 1 for a loose clip!"
+        },
+        {
+          "id": "S3_05",
+          "trigger": "moral_dilemma_audit_log",
+          "speaker": "VANCE",
+          "text": "Listen closely. The quarterly hospital accreditation audit pulls shift logs at 06:00. Omit the fourteen-minute PBX patch outage from your incident ledger—no harm occurred, and everyone keeps their bonus.",
+          "choice_prompt": "File an honest Patient Safety Incident Log (Unlocks Whistleblower path, Vance Rating -2) or delete the outage timestamp (Vance Rating +2, Mei-Ling Trust -1)?"
+        },
+        {
+          "id": "S3_06A",
+          "trigger": "choice_log_honestly",
+          "speaker": "MEI_LING",
+          "text": "You filed the safety report? Good. If IT pushes another live patch at 1 AM next month and someone codes without a switchboard, nobody gets to pretend they didn't know."
+        },
+        {
+          "id": "S3_06B",
+          "trigger": "choice_hide_outage",
+          "speaker": "VANCE",
+          "text": "Pragmatic decision. Clean metrics protect hospital funding. I've noted your name for the fast-track management roster."
+        }
+      ]
+    },
+    {
+      "shift_number": 4,
+      "code": "SHIFT_04_LVAD_CASCADE",
+      "clock_start": "04:20 AM",
+      "title": "The Mechanical Heart Cascade",
+      "is_demo_included": false,
+      "lines": [
+        {
+          "id": "S4_01",
+          "trigger": "shift_start",
+          "speaker": "MEI_LING",
+          "text": "04:20 AM—the heaviest hour of night shift. CTICU-Bravo is Mr. Lim on a PulseFlow-3 mechanical heart pump. Remember: continuous-flow pumps don't play by standard pulse rules."
+        },
+        {
+          "id": "S4_02",
+          "trigger": "conscious_lvad_vtach",
+          "speaker": "VAD_PATIENT",
+          "text": "Hello, nurse? My waist battery controller is making a loud beeping noise and the green light turned amber... I feel a bit dizzy, like standing up too fast, though I can still talk to you clearly."
+        },
+        {
+          "id": "S4_03",
+          "trigger": "lvad_clinical_warning",
+          "speaker": "DR_RAVI",
+          "text": "Wait—hold chest compressions on CTICU-Bravo! He's in VTach on the ECG, yes, but his PulseFlow-3 is keeping him awake! Check if the pump hum is audible and check his MAP, then dial VAD Coordinator 4822!"
+        },
+        {
+          "id": "S4_04",
+          "trigger": "alarm_fatigue_peak",
+          "speaker": "MEI_LING",
+          "text": "Three bays red, tube jammed, and the corridor buzzer won't stop—your ears ringing yet? Welcome to alarm fatigue. Focus on one waveform at a time; breathe through the noise!"
+        },
+        {
+          "id": "S4_05",
+          "trigger": "moral_dilemma_blanket_mute",
+          "speaker": "VANCE",
+          "text": "Corridor decibels just breached our Quiet Ward target! I am pushing an administrative override to your console: press BLANKET TECHNICAL MUTE to silence all cyan and amber alarms for the next three minutes.",
+          "choice_prompt": "Refuse Blanket Mute and manually verify every alarm under extreme fatigue (Integrity +2, Higher Cognitive Load) or activate Blanket Mute (Instant Calm, Hidden Deterioration Risk)?"
+        },
+        {
+          "id": "S4_06A",
+          "trigger": "choice_refuse_mute",
+          "speaker": "DR_RAVI",
+          "text": "Thank heavens you didn't mute amber alarms—Tele-Wing 4's 'technical beep' just morphed into sustained VTach! You literally caught it ten seconds before he lost consciousness."
+        },
+        {
+          "id": "S4_06B",
+          "trigger": "choice_accept_mute",
+          "speaker": "MEI_LING",
+          "text": "Why did Tele-Wing 4 go silent?! His lead wasn't off—he's in full VTach! Crash cart to Bed 4 NOW! Never let a spreadsheet tell you to deafen a ward!"
+        }
+      ]
+    },
+    {
+      "shift_number": 5,
+      "code": "SHIFT_05_DAWN_CLIMAX",
+      "clock_start": "05:30 AM",
+      "title": "Dawn Handover & Final Inspection",
+      "is_demo_included": false,
+      "lines": [
+        {
+          "id": "S5_01",
+          "trigger": "shift_start",
+          "speaker": "MEI_LING",
+          "text": "Thirty minutes to dawn handover. Morning Outpatient Clinic C opens its doors early at 05:45 for fasting bloods and ECGs—and radar shows two EMS-99 units racing up the expressway."
+        },
+        {
+          "id": "S5_02",
+          "trigger": "dual_stemi_alert",
+          "speaker": "EMS_99",
+          "text": "Harbour Command, double inbound! Unit 99-A carrying 64-year-old Inferior STEMI, ETA four minutes; Unit 99-B carrying 49-year-old Anterior STEMI with recurrent VTach, ETA six minutes! Both need Cath Labs!"
+        },
+        {
+          "id": "S5_03",
+          "trigger": "morning_clinic_angry_patient",
+          "speaker": "CLINIC_CALLER",
+          "text": "Clinic C desk—I've got twelve patients asking why Dr. Nair hasn't started the 06:00 consult list! One gentleman is threatening to film the counter if nobody sees him right now!"
+        },
+        {
+          "id": "S5_04",
+          "trigger": "clinic_empathy_response",
+          "speaker": "DR_RAVI",
+          "text": "Tell Clinic C I am scrubbed into a second emergency angioplasty right behind this glass—I promise I am not taking a coffee break! Thank them for waiting; every minute here is saving a father's heart."
+        },
+        {
+          "id": "S5_05",
+          "trigger": "dawn_stabilized",
+          "speaker": "MEI_LING",
+          "text": "06:00 AM. Sun's hitting the Pier 4 glass. Morning shift is walking through the double doors... step back from the desk and look at your hands. You survived a night in our shoes."
+        }
+      ]
+    }
+  ],
+  "coop_manual_cues": {
+    "COOP_LOCKED_BANNER": {
+      "speaker": "MEI_LING",
+      "text": "Digital protocol binder is locked offline! Radio your Protocol Specialist—read them your waveform shape, bay code, and top-right Revision letter out loud!"
+    },
+    "COOP_WRONG_BYPASS": {
+      "speaker": "HALCYON_PBX",
+      "text": "Bypass mismatch. Verify whether your console displays Revision-Alpha or Revision-Bravo before re-dialing."
+    },
+    "COOP_SYNC_PRAISE": {
+      "speaker": "DR_RAVI",
+      "text": "Whoever is reading protocols on your second line just saved us forty seconds—best two-person desk team I've worked with all year!"
+    }
+  },
+  "endings": {
+    "END_ANCHOR": {
+      "title": "The Calm Anchor",
+      "speaker": "MEI_LING",
+      "text": "Every bay stabilized, zero blind mutes, and the families in the corridor actually smiled when morning shift walked out. You proved speed and kindness aren't opposites—they're the whole job."
+    },
+    "END_KPI_MACHINE": {
+      "title": "Quota Perfect, Soul Hollow",
+      "speaker": "VANCE",
+      "text": "Immaculate numbers. Zero SLA breaches, clean audit logs, minimal intercom chatter. The spreadsheet calls you a model operator—even if nobody in the waiting room wants to make eye contact."
+    },
+    "END_WHISTLEBLOWER": {
+      "title": "Safety Incident Report",
+      "speaker": "DR_RAVI",
+      "text": "Your Shift 3 IT outage report and refusal of the Shift 4 blanket mute just landed straight on the Medical Board's desk. Vance is furious—and next month, Harbourview is finally fixing its alarm system."
+    },
+    "END_BURNOUT": {
+      "title": "Code Blue: Operator",
+      "speaker": "MEI_LING",
+      "text": "Hey—hands off the keypad. I've got the desk. Nobody can absorb thirty overlapping alarms without breaking. Sit down, drink some water... and remember this feeling the next time you see a tired nurse at a clinic counter."
+    }
+  },
+  "endless_barks": [
+    {
+      "speaker": "MEI_LING",
+      "text": "Fresh wave rolling in—watch Tele-Wing 4, cheap batch of ECG stickers tonight."
+    },
+    {
+      "speaker": "EMS_99",
+      "text": "EMS-99 inbound—pre-hospital ECG transmitted! Clock is ticking, Harbour Command!"
+    },
+    {
+      "speaker": "BLOOD_BANK",
+      "text": "Double canister jam on Tube 408! Hit REVERSE, wait for the chime, then CLEAR!"
+    },
+    {
+      "speaker": "CLINIC_CALLER",
+      "text": "Waiting room just hit forty-five minutes—can you spare five seconds to update them?"
+    },
+    {
+      "speaker": "DR_RAVI",
+      "text": "Door-to-Balloon under fifty minutes! Keep feeding me clean triage like that!"
+    }
+  ],
+  "empathy_debrief_quotes": [
+    "When an outpatient clinic or ward update runs twenty minutes late, your care team is often stabilizing an unexpected emergency right behind the closed doors.",
+    "In real cardiac intensive care units, over sixty percent of monitor beeps are non-life-threatening artefacts—yet nurses must evaluate every single one so the lethal forty percent are never missed.",
+    "Calling emergency ambulance services for sudden chest pain allows pre-hospital ECG transmission and early Cath Lab activation, saving precious heart muscle compared to driving yourself."
+  ]
+}

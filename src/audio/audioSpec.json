@@ -1,0 +1,47 @@
+{
+  "peakCeilingDbfs": -6.0,
+  "maxLinearGain": 0.48,
+  "hasVisualCaptionMirror": true,
+  "compressor": {
+    "threshold": -12,
+    "knee": 6,
+    "ratio": 12,
+    "attack": 0.003,
+    "release": 0.15
+  },
+  "handsetBandpassHz": {
+    "highpass": 300,
+    "lowpass": 3400
+  },
+  "bursts": {
+    "HIGH": {
+      "frequenciesHz": [261.63, 440.0, 349.23, 440.0, 349.23],
+      "offsetsSec": [0.0, 0.14, 0.28, 0.50, 0.64],
+      "pulseDurationSec": 0.11
+    },
+    "MEDIUM": {
+      "frequenciesHz": [261.63, 440.0, 349.23],
+      "offsetsSec": [0.0, 0.17, 0.34],
+      "pulseDurationSec": 0.13
+    },
+    "TECHNICAL": {
+      "frequenciesHz": [329.63, 261.63],
+      "offsetsSec": [0.0, 0.20],
+      "pulseDurationSec": 0.14
+    }
+  },
+  "dtmf": {
+    "1": [697, 1209],
+    "2": [697, 1336],
+    "3": [697, 1477],
+    "4": [770, 1209],
+    "5": [770, 1336],
+    "6": [770, 1477],
+    "7": [852, 1209],
+    "8": [852, 1336],
+    "9": [852, 1477],
+    "*": [941, 1209],
+    "0": [941, 1336],
+    "#": [941, 1477]
+  }
+}

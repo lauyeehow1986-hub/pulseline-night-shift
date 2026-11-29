@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.env
+playwright-report/
+test-results/
+__pycache__/
+*.pyc
+
+# Clean-room public repo exclusions (institutional/internal files remain local only)
+src/themes/institutional/
+data/nhcs_scenarios.json
+docs/MASTER_PROMPT_PHASE1_INSTITUTIONAL_REFERENCE.md
+docs/PLATFORM_ROLLOUT_MATRIX.md
+docs/SIDELINE_LAUNCH_ROADMAP.md
+docs/references.md
+assets/concept/
+.agents/
+mcp/
+mcp_config.json
+MASTER_PROMPT_PHASE2_COMMERCIAL_NEON_HIGH.md
+AGENTS.md
+GEMINI.md
+task.md

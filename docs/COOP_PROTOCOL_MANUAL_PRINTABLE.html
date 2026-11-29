@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PULSELINE: NIGHT SHIFT — Player 2 Protocol Specialist Manual (Rev 4.2)</title>
+<style>
+  :root { --ink:#111827; --muted:#4b5563; --paper:#fffdf7; --border:#1f2937; --red:#b91c1c; --amber:#b45309; --teal:#0f766e; }
+  * { box-sizing:border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#e5e7eb; color:var(--ink); margin:0; padding:24px; line-height:1.45; }
+  .sheet { max-width:900px; margin:0 auto; background:var(--paper); border:2px solid var(--border); padding:32px 36px; box-shadow:0 8px 30px rgba(0,0,0,.12); }
+  header { border-bottom:3px double var(--border); padding-bottom:14px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; }
+  h1 { margin:0; font-size:1.55rem; letter-spacing:.04em; text-transform:uppercase; }
+  .stamp { border:2px solid var(--red); color:var(--red); font-weight:800; padding:4px 10px; font-size:.82rem; letter-spacing:.08em; transform:rotate(-2deg); }
+  .meta { font-size:.85rem; color:var(--muted); margin-top:4px; }
+  h2 { font-size:1.1rem; text-transform:uppercase; letter-spacing:.05em; border-left:5px solid var(--border); padding-left:10px; margin:24px 0 10px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:.92rem; }
+  th, td { border:1px solid #9ca3af; padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f3f4f6; font-weight:700; }
+  .callout { background:#fef3c7; border:1px solid #d97706; padding:10px 14px; font-size:.9rem; margin:12px 0; }
+  .warn { background:#fee2e2; border:1px solid var(--red); color:#7f1d1d; padding:10px 14px; font-size:.9rem; margin:12px 0; font-weight:600; }
+  code { background:#e5e7eb; padding:2px 6px; border-radius:4px; font-weight:700; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:720px){ .grid2 { grid-template-columns:1fr; } .sheet { padding:18px; } }
+  @media print { body { background:#fff; padding:0; } .sheet { border:none; box-shadow:none; padding:0; } .no-print { display:none; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div>
+      <h1>Harbourview Cardiac Command — Triage Binder</h1>
+      <div class="meta"><strong>PLAYER 2 SPECIALIST MANUAL (REV 4.2)</strong> • For 2-Player Asymmetric Co-Op Mode • Do NOT look at Player 1's screen!</div>
+    </div>
+    <div class="stamp">CO-OP EDITION • PRINT OR TABLET</div>
+  </header>
+
+  <div class="warn">
+    FICTIONAL GAME MANUAL ONLY: Designed exclusively for the entertainment simulation <em>Pulseline: Night Shift</em>. Not a medical device or real clinical protocol. In a real emergency, call your local emergency number immediately.
+  </div>
+
+  <h2>Module A — Alarm Triage Matrix (Artefact vs. Lethal Crisis)</h2>
+  <p>Ask Player 1 to read the <strong>Waveform Shape</strong>, <strong>SpO2 Pleth Wave</strong>, and <strong>Heart Rate (HR)</strong> before authorizing any action:</p>
+  <table>
+    <thead><tr><th>What Player 1 Sees on Screen</th><th>Classification</th><th>Spoken Command to Player 1</th></tr></thead>
+    <tbody>
+      <tr><td>Flat/dashed ECG trace, normal SpO2 wave (96%+), cyan border</td><td><strong>TECHNICAL ARTEFACT</strong> (Lead Detached)</td><td>"Do NOT mute blindly! Dispatch Ward Nurse to re-attach electrode."</td></tr>
+      <tr><td>SpO2 reads &lt;82%, <strong>flat SpO2 pleth line</strong>, normal ECG rhythm</td><td><strong>TECHNICAL ARTEFACT</strong> (Probe Slipped)</td><td>"False hypoxemia—send bedside nurse to reposition finger clip."</td></tr>
+      <tr><td>Wide jagged sawtooth QRS, HR &gt; 165, crimson 5-pulse alarm</td><td><strong>CRITICAL: VTACH</strong></td><td>"Verify pulse! Dial Cardiology Registrar bypass immediately."</td></tr>
+      <tr><td>Tombstone elevated ST segment in V2–V4 + EMS-99 Pre-Alert</td><td><strong>CRITICAL: ANTERIOR STEMI</strong></td><td>"Activate Cath-Bay 3 now! Give bypass code from Module B."</td></tr>
+      <tr><td>Very slow regular rhythm HR &lt; 38, BP dropping &lt; 85 systolic</td><td><strong>CRITICAL: COMPLETE HEART BLOCK</strong></td><td>"Prep transcutaneous pacing &amp; page Senior Consultant!"</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Module B — HALCYON-PBX Switchboard Bypass Matrix</h2>
+  <p>Skip the 8-second IVR traps! Ask Player 1 for the <strong>Target Unit</strong> and the <strong>Manual Revision Letter</strong> shown in their top-right header (<code>REV-A</code> or <code>REV-B</code>):</p>
+  <table>
+    <thead><tr><th>Emergency Target</th><th>Base Extension</th><th>Bypass if <code>REV-A</code></th><th>Bypass if <code>REV-B</code></th><th>Confirmation Digit</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Cath-Bay 3 (STEMI Activation)</strong></td><td><code>4911</code></td><td><code>#995*</code></td><td><code>*994#</code></td><td>Enter Lead Zone <code>24#</code></td></tr>
+      <tr><td><strong>PulseFlow-3 VAD Coordinator</strong></td><td><code>4822</code></td><td><code>*77#</code></td><td><code>#72*</code></td><td>Press <code>1</code> (Hum) or <code>2</code> (Silent)</td></tr>
+      <tr><td><strong>Blood Bank Cross-Match Desk</strong></td><td><code>4330</code></td><td><code>*408#</code></td><td><code>#409*</code></td><td>Confirm <code>2u PRBC</code></td></tr>
+      <tr><td><strong>Cardiology On-Call Registrar</strong></td><td><code>4105</code></td><td><code>*311#</code></td><td><code>#319*</code></td><td>State Bed Code aloud</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid2">
+    <div>
+      <h2>Module C — PulseFlow-3 LVAD Algorithm</h2>
+      <div class="callout"><strong>RULE #1:</strong> A mechanical-heart patient may stay <strong>awake</strong> during VTach. Check pump status first!</div>
+      <table>
+        <thead><tr><th>Pump Hum</th><th>MAP (mmHg)</th><th>Required Action</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Audible Hum</strong></td><td>&lt; 65 (Low Flow)</td><td>Run <strong>Suction Protocol</strong>: page VAD Coord (<code>4822</code>) + bolus fluids.</td></tr>
+          <tr><td><strong>Audible Hum</strong></td><td>&gt; 90 (High BP)</td><td>Alert Registrar for IV vasodilator—prevent pump thrombosis.</td></tr>
+          <tr><td><strong>NO Hum / Silent</strong></td><td>Any</td><td><strong>PUMP STOP EMERGENCY:</strong> Check battery cable -&gt; swap backup controller -&gt; Code Blue!</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Module D — Pneumatic Tube Jam &amp; Routing</h2>
+      <p>Ask Player 1 for the <strong>Gauge Color</strong> and <strong>Canister Label</strong>:</p>
+      <table>
+        <thead><tr><th>Condition / Canister</th><th>Purge Action / Station Code</th></tr></thead>
+        <tbody>
+          <tr><td>Gauge <strong>AMBER</strong> (Moisture Jam)</td><td>Tap <code>VENT</code> once -&gt; hold <code>PURGE</code> 2s -&gt; resend.</td></tr>
+          <tr><td>Gauge <strong>RED</strong> (Double Canister)</td><td>Tap <code>REVERSE</code> -&gt; wait for chime -&gt; tap <code>CLEAR</code>.</td></tr>
+          <tr><td>STAT Troponin I Tube</td><td>Route to Station <code>402</code></td></tr>
+          <tr><td>Cross-Matched Blood Pack</td><td>Route to Station <code>408</code></td></tr>
+          <tr><td>Urgent Lactate / ABG</td><td>Route to Station <code>415</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="no-print" style="text-align:center; margin-top:20px;">
+    <button onclick="window.print()" style="padding:10px 18px; font-weight:700; cursor:pointer; background:#111827; color:#fff; border:none; border-radius:6px;">Print / Save Player 2 Manual as PDF</button>
+  </p>
+</div>
+</body>
+</html>

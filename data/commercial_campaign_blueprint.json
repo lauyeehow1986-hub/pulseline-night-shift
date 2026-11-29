@@ -1,0 +1,29 @@
+{
+  "commercial_title": "PULSELINE: NIGHT SHIFT",
+  "brand_firewall": {
+    "default_flavor": "commercial",
+    "institutional_flavor_requires_explicit_flag": true,
+    "commercial_setting": "Harbourview Cardiac Command \u2014 Sector 4 Medical Pier"
+  },
+  "pricing_strategy_usd": {
+    "steam_base": 7.99,
+    "mobile_demo": 0.0,
+    "mobile_full_unlock_iap": 4.99,
+    "itch_early_playtest": 4.99
+  },
+  "steam_languages": [
+    "english",
+    "schinese",
+    "tchinese",
+    "japanese",
+    "korean",
+    "german",
+    "spanish",
+    "french"
+  ],
+  "packaging_targets": {
+    "steam_desktop_and_deck": "Electron + steamworks.js (or Tauri v2)",
+    "ios_and_android": "Ionic Capacitor + RevenueCat",
+    "web_demo": "Vite PWA (Shift 1 only)"
+  }
+}

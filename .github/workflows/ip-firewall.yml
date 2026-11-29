@@ -1,0 +1,24 @@
+name: Commercial IP Firewall
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  ip-firewall:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Build commercial bundle & run IP firewall
+        run: npm run build
